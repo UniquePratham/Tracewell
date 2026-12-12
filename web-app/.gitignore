@@ -1,0 +1,21 @@
+# Dependencies & build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+Docs/Details.txt
+*.tar.gz
+
+# Local encrypted evidence vault (dev/test only)
+local-vault/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

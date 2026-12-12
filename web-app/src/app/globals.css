@@ -1,0 +1,547 @@
+@import "./tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--color-accent-2);
+  color: var(--color-ink);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wayfind-btn {
+  transition: background-color var(--dur-micro) steps(1),
+    color var(--dur-micro) steps(1),
+    border-color var(--dur-micro) steps(1);
+}
+
+/* Pressed and disabled states. Without these a click gives no feedback and a
+   disabled control looks identical to an enabled one. */
+.wayfind-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.wayfind-btn:disabled,
+.wayfind-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* A single hairline rule used for section dividers and table heads. */
+.wayfind-rule {
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+/* Numeric readouts: tabular figures so columns of counts line up. */
+.wayfind-figure {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.wayfind-plate {
+  border: var(--rule-bar) solid var(--color-ink-rule);
+  background-color: var(--color-plate-bg);
+  color: var(--color-plate-fg);
+}
+
+.wayfind-plate-figure {
+  font-weight: 800;
+  color: var(--color-plate-figure);
+}
+
+/* Applied for a moment while the theme flips, so nothing animates between modes. */
+.tw-theme-switching *,
+.tw-theme-switching *::before,
+.tw-theme-switching *::after {
+  transition: none !important;
+}
+
+/* Theme-dependent content: shown only in the matching mode, correct from first paint. */
+.tw-when-dark {
+  display: none;
+}
+:root[data-theme="night"] .tw-when-light {
+  display: none;
+}
+:root[data-theme="night"] .tw-when-dark {
+  display: inline-flex;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* React Flow's attribution badge ships a fixed white background; follow the theme. */
+.react-flow__attribution {
+  background: var(--color-paper-2) !important;
+}
+.react-flow__attribution a {
+  color: var(--color-muted) !important;
+}
+
+/* Glass surface (CSS only). A tinted base keeps text at AA contrast even where
+   backdrop-filter is unsupported; reduced transparency gets a solid panel. */
+.tw-glass {
+  background-color: color-mix(in oklch, var(--color-paper-3) 88%, transparent);
+  border: var(--rule-bar, 2px) solid var(--color-ink-rule);
+  box-shadow: var(--shadow-card);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tw-glass {
+    background-color: color-mix(in oklch, var(--color-paper-3) 70%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tw-glass {
+    background-color: var(--color-paper-3);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Static glass disc shown where the liquid-glass lens does not run (phones,
+   reduced motion, reduced transparency). Purely decorative. */
+.tw-lens-fallback {
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklch, var(--color-paper-3) 70%, transparent);
+  background:
+    radial-gradient(70% 60% at 30% 25%, color-mix(in oklch, white 45%, transparent), transparent 60%),
+    color-mix(in oklch, var(--color-accent) 10%, transparent);
+  box-shadow: 0 10px 30px color-mix(in oklch, var(--color-ink) 18%, transparent),
+    inset 0 1px 1px color-mix(in oklch, white 60%, transparent);
+  z-index: 1;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tw-lens-fallback {
+    -webkit-backdrop-filter: saturate(150%) brightness(1.04);
+    backdrop-filter: saturate(150%) brightness(1.04);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tw-lens-fallback { display: none; }
+}
+
+/* Soft laboratory-light wash behind the hero; purely decorative. */
+.tw-hero-wash {
+  background:
+    radial-gradient(60% 70% at 85% 30%, color-mix(in oklch, var(--color-accent) 22%, transparent), transparent 70%),
+    radial-gradient(45% 55% at 10% 90%, color-mix(in oklch, var(--color-accent) 12%, transparent), transparent 70%);
+}
+
+/* Third-party logos: muted to sit with the teal theme, full colour on hover. */
+.tw-logo {
+  filter: grayscale(1);
+  opacity: 0.72;
+  transition: filter var(--dur-micro, 120ms) ease, opacity var(--dur-micro, 120ms) ease;
+}
+.tw-logo-item:hover .tw-logo {
+  filter: none;
+  opacity: 1;
+}
+/* Every tile in the strip lifts the same way: accent rule on the left, logo pops. */
+.tw-logo-item {
+  position: relative;
+  transition: background-color 160ms ease;
+}
+.tw-logo-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 200ms ease;
+}
+.tw-logo-item .tw-logo {
+  transition: filter 160ms ease, opacity 160ms ease, transform 200ms cubic-bezier(.2,.8,.2,1);
+}
+.tw-logo-item:hover {
+  background: var(--color-paper-2);
+}
+.tw-logo-item:hover::before {
+  transform: scaleY(1);
+}
+.tw-logo-item:hover .tw-logo {
+  transform: translateY(-2px) scale(1.12);
+}
+.tw-wordmark {
+  color: var(--color-accent);
+  border: 2px solid currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-logo-item::before,
+  .tw-logo-item .tw-logo { transition: none; }
+  .tw-logo-item:hover .tw-logo { transform: none; }
+}
+
+/* FlipText (adapted from ObsidianUI, MIT). Each letter shows its front face,
+   then flips to an identical bottom face; the final state reads normally. */
+.flip-char {
+  color: inherit;
+  -webkit-text-fill-color: transparent;
+  height: 1.2em;
+  line-height: 1.2em;
+  vertical-align: middle;
+  animation: tw-flip var(--flip-duration, 2.2s) var(--flip-delay, 0s) var(--flip-iteration, 1) ease both;
+}
+.flip-char::before,
+.flip-char::after {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  content: attr(data-char);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  animation: tw-flip-fade var(--flip-duration, 2.2s) var(--flip-delay, 0s) var(--flip-iteration, 1) ease both;
+}
+.flip-char::after { transform: translate(-50%, -50%) translateZ(0.6em); }
+.flip-char::before {
+  transform: translate(-50%, -50%) rotateX(-90deg) translateZ(0.6em);
+  opacity: 0;
+  --opacity: 1;
+}
+@keyframes tw-flip {
+  0% { transform: rotateX(0deg); }
+  25%, 100% { transform: rotateX(90deg); }
+}
+@keyframes tw-flip-fade {
+  0% { opacity: 1; }
+  30%, 100% { opacity: var(--opacity, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-char { -webkit-text-fill-color: currentColor; animation: none; }
+  .flip-char::before, .flip-char::after { content: none; animation: none; }
+}
+
+/* Error-page element tile, adapted from Colorion's "Notfoundium" (MIT,
+   404.colorion.co). Drawn at 1.6x with Laboratory theme tokens. */
+.el-404 {
+  --el-ink: var(--color-ink);
+  --el-accent: var(--color-accent);
+  --el-shell: var(--color-paper-3);
+  position: relative;
+  width: 240px;
+  height: 224px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono, ui-monospace), "JetBrains Mono", monospace;
+}
+.el-404 .el-tile {
+  position: relative;
+  z-index: 1;
+  width: 128px;
+  height: 147px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--el-shell);
+  border: 3px solid var(--el-ink);
+  border-radius: 6px;
+  box-shadow: var(--shadow-card);
+}
+.el-404 .el-num { font-size: 15px; font-weight: 700; color: var(--el-ink); text-align: left; }
+.el-404 .el-mass {
+  position: absolute; top: 12px; right: 14px; font-size: 14px; font-weight: 700;
+  color: color-mix(in srgb, var(--el-ink) 55%, var(--el-shell));
+  animation: el-wonder 6s infinite;
+}
+.el-404 .el-sym {
+  align-self: center; justify-self: center; font-size: 42px; font-weight: 800;
+  color: var(--el-accent); animation: el-flicker 6s infinite;
+}
+.el-404 .el-name {
+  justify-self: center; font-size: 9px; font-weight: 700;
+  letter-spacing: 0.18em; text-indent: 0.18em; color: var(--el-ink);
+}
+.el-404 .el-orbit {
+  position: absolute; top: 50%; left: 50%; box-sizing: border-box;
+  border: 1.5px dashed color-mix(in srgb, var(--el-ink) 40%, var(--el-shell));
+  border-radius: 50%;
+}
+.el-404 .el-orbit i {
+  position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; box-sizing: border-box;
+  background: var(--el-accent); border: 2px solid var(--el-ink); border-radius: 50%;
+}
+.el-404 .el-orbit-a { width: 221px; height: 221px; margin: -110px 0 0 -110px; animation: el-spin 7s linear infinite; }
+.el-404 .el-orbit-b { width: 173px; height: 173px; margin: -86px 0 0 -86px; animation: el-spin 4.5s linear infinite reverse; }
+@keyframes el-spin { to { transform: rotate(1turn); } }
+@keyframes el-flicker { 0%, 55%, 61%, 100% { opacity: 1; } 57%, 59% { opacity: 0.25; } }
+@keyframes el-wonder {
+  0%, 20%, 40%, 100% { transform: translateY(0); }
+  28%, 34% { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .el-404 .el-orbit, .el-404 .el-sym, .el-404 .el-mass { animation: none; }
+  .el-404 .el-orbit-b { transform: rotate(140deg); }
+}
+
+/* Trust hover animations on the home page. Each shows what TraceWell proves:
+   a trust step reveals its proof (token, digest, hash link, Sethu anchor) with a
+   drawn check and a link to the next step; a capability card seals itself; a
+   lifecycle stage lights its rule. Hover and keyboard focus both trigger them;
+   with reduced motion they become a plain highlight. */
+.tw-trust-step,
+.tw-trust-card,
+.tw-stage {
+  position: relative;
+  outline: none;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+.tw-trust-step:focus-visible,
+.tw-trust-card:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.tw-trust-step::after,
+.tw-trust-card::after,
+.tw-stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.tw-stage::after { top: auto; bottom: 0; height: 2px; }
+.tw-trust-step:hover, .tw-trust-step:focus-visible,
+.tw-trust-card:hover, .tw-trust-card:focus-visible,
+.tw-stage:hover {
+  background: color-mix(in oklch, var(--color-accent) 7%, var(--color-paper-3));
+}
+.tw-trust-step:hover::after, .tw-trust-step:focus-visible::after,
+.tw-trust-card:hover::after, .tw-trust-card:focus-visible::after,
+.tw-stage:hover::after {
+  transform: scaleX(1);
+}
+/* The proof chip slides in and its check mark draws. */
+.tw-proof {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(.2,.8,.2,1);
+}
+.tw-check {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset 260ms ease 40ms;
+}
+.tw-trust-step:hover .tw-proof, .tw-trust-step:focus-visible .tw-proof {
+  opacity: 1;
+  transform: none;
+}
+.tw-trust-step:hover .tw-check, .tw-trust-step:focus-visible .tw-check {
+  stroke-dashoffset: 0;
+}
+/* The hash link to the next step draws across the gap (desktop row only). */
+.tw-link {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .tw-link {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    right: -14px;
+    top: 50%;
+    width: 26px;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms ease 60ms;
+  }
+  .tw-link::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--color-accent);
+    background: var(--color-paper-3);
+  }
+  .tw-trust-step:hover .tw-link, .tw-trust-step:focus-visible .tw-link {
+    transform: scaleX(1);
+  }
+}
+/* A capability card seals itself: a ring closes around its icon. */
+.tw-seal::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  opacity: 0;
+  transform: scale(0.6) rotate(-90deg);
+  transition: opacity 180ms ease, transform 260ms cubic-bezier(.2,.8,.2,1);
+}
+.tw-trust-card:hover .tw-seal::before, .tw-trust-card:focus-visible .tw-seal::before {
+  opacity: 1;
+  transform: none;
+}
+.tw-trust-card .tw-meta { transition: color 180ms ease; }
+.tw-trust-card:hover .tw-meta, .tw-trust-card:focus-visible .tw-meta {
+  color: var(--color-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-trust-step::after, .tw-trust-card::after, .tw-stage::after,
+  .tw-proof, .tw-check, .tw-link, .tw-seal::before {
+    transition: none;
+  }
+  .tw-proof { transform: none; }
+  .tw-seal::before { transform: none; }
+}
+
+/* Shared action feedback: a pressed state on every button, a spinner while a
+   pressed button's request is in flight, and toasts (see action-feedback.tsx). */
+button:not(:disabled):active,
+.wayfind-btn:not(:disabled):active {
+  transform: translateY(1px);
+}
+button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+button[data-busy="true"] {
+  position: relative;
+  cursor: progress !important;
+  opacity: 1 !important;
+  color: transparent !important;
+}
+button[data-busy="true"] > * { visibility: hidden; }
+button[data-busy="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--color-accent);
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: tw-spin 700ms linear infinite;
+}
+.wayfind-btn[data-busy="true"]::after { border-color: currentColor; border-color: var(--color-ink); border-right-color: transparent; }
+@keyframes tw-spin { to { transform: rotate(360deg); } }
+.tw-toast {
+  border: 2px solid var(--color-ink-rule);
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+  padding: 10px 12px 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: 4px 4px 0 color-mix(in oklch, var(--color-ink) 18%, transparent);
+  animation: tw-toast-in 200ms cubic-bezier(.2,.8,.2,1);
+  border-left-width: 5px;
+}
+.tw-toast-ok { border-left-color: var(--color-accent); }
+.tw-toast-err {
+  border-color: var(--tone-danger-border);
+  background: var(--tone-danger-bg);
+  color: var(--tone-danger-fg);
+}
+@keyframes tw-toast-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .tw-toast { animation: none; }
+  button[data-busy="true"]::after { animation-duration: 1.6s; }
+  button:not(:disabled):active, .wayfind-btn:not(:disabled):active { transform: none; }
+}
+
+/* How it works: the active stage pulses gently; icons move on hover and focus. */
+.tw-how { transition: background-color 200ms ease, box-shadow 200ms ease; }
+.tw-how:focus-visible { box-shadow: inset 0 0 0 2px var(--color-accent); }
+.tw-how[data-active] { background: color-mix(in oklch, var(--color-accent) 7%, var(--color-paper-3)); }
+.tw-how[data-active] .tw-how-num { color: var(--color-accent); }
+.tw-how-num { transition: color 200ms ease; }
+.tw-how[data-active] .tw-how-icon::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--color-accent);
+  animation: tw-how-pulse 1.8s ease-out infinite;
+}
+@keyframes tw-how-pulse {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+.tw-how-icon svg { transition: transform 240ms cubic-bezier(.2,.8,.2,1); }
+.tw-how-icon { transition: background-color 200ms ease, color 200ms ease; }
+.tw-how:hover .tw-how-icon, .tw-how:focus-visible .tw-how-icon {
+  background: var(--color-accent);
+  color: var(--color-accent-ink, var(--color-paper));
+}
+.tw-how:hover .tw-how-icon svg, .tw-how:focus-visible .tw-how-icon svg {
+  transform: rotate(-10deg) scale(1.15);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-how[data-active] .tw-how-icon::after { animation: none; opacity: 0; }
+  .tw-how-icon svg { transition: none; }
+  .tw-how:hover .tw-how-icon svg, .tw-how:focus-visible .tw-how-icon svg { transform: none; }
+}
+
+/* QR scanner viewer: html5-qrcode's video fills the 16:9 box; our own frame
+   replaces its shaded region. */
+.tw-scan-view video { width: 100% !important; height: 100% !important; object-fit: cover; }
+.tw-scan-view #qr-shaded-region, .tw-scan-view [id$="__dashboard"] { display: none !important; }
+.tw-scan-view > div > div { width: 100% !important; height: 100% !important; border: 0 !important; }
+.tw-scan-frame { box-shadow: 0 0 0 999px rgba(12, 26, 30, 0.5); }
+.tw-scan-view[data-phase="idle"] .tw-scan-frame,
+.tw-scan-view[data-phase="blocked"] .tw-scan-frame,
+.tw-scan-view[data-phase="starting"] .tw-scan-frame { box-shadow: none; }
+.tw-corner { position: absolute; width: 22%; height: 22%; border: 0 solid #3FD1BF; }
+.tw-tl { left: 0; top: 0; border-left-width: 4px; border-top-width: 4px; }
+.tw-tr { right: 0; top: 0; border-right-width: 4px; border-top-width: 4px; }
+.tw-bl { left: 0; bottom: 0; border-left-width: 4px; border-bottom-width: 4px; }
+.tw-br { right: 0; bottom: 0; border-right-width: 4px; border-bottom-width: 4px; }
+.tw-scan-view[data-phase="blocked"] .tw-corner { border-color: #F2A23A; }
+.tw-scan-line {
+  position: absolute; left: 6%; right: 6%; top: 8%; height: 2px;
+  background: #3FD1BF; box-shadow: 0 0 12px 2px rgba(63, 209, 191, 0.6);
+  animation: tw-scan 2.2s ease-in-out infinite alternate;
+}
+@keyframes tw-scan { to { top: 92%; } }
+.tw-found { background: rgba(63, 209, 191, 0.18); animation: tw-found 600ms ease-out; }
+@keyframes tw-found { from { transform: scale(0.85); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } }
+.tw-scan-card { transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.tw-scan-card:hover { border-color: var(--color-accent); background: var(--color-paper-2); }
+@media (prefers-reduced-motion: reduce) {
+  .tw-scan-line { animation: none; top: 50%; }
+  .tw-found { animation: none; }
+}

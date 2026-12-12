@@ -1,0 +1,20 @@
+# Keep the build context small and stop local secrets or build output from
+# ever reaching the image. Without this, `COPY . .` ships .env and Docs/.
+node_modules
+.next
+out
+dist
+coverage
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+Docs
+artifacts
+*.log
+*.tar.gz
+local-vault
+tsconfig.tsbuildinfo
+public/brand/*-raw.png
+public/brand/candidate-*.png

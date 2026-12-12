@@ -1,0 +1,100 @@
+# ---------------------------------------------------------------------------
+# TRACEWELL — repository root
+# ---------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test and coverage
+coverage/
+.nyc_output/
+*.lcov
+
+# ---------------------------------------------------------------------------
+# Secrets — never commit these
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Sethu console credentials and API keys live here
+Docs/Details.txt
+
+# Signing material
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+
+# ---------------------------------------------------------------------------
+# Local runtime state
+# ---------------------------------------------------------------------------
+# Encrypted evidence vault used in local dev
+local-vault/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ---------------------------------------------------------------------------
+# Android / Expo native output
+# ---------------------------------------------------------------------------
+# `expo prebuild` regenerates these; the source of truth is app.json + assets/
+mobile-app/android/
+mobile-app/ios/
+mobile-app/.expo/
+mobile-app/web-build/
+mobile-app/expo-env.d.ts
+mobile-app/.kotlin/
+.metro-health-check*
+
+# Built APKs and bundles are release artefacts, not source.
+# GitHub rejects files over 100 MB, and the release APK is ~119 MB, so it is
+# built locally rather than committed. See README "Running locally".
+*.apk
+*.aab
+*.ipa
+
+# Video editing scratch: raw captures, scene renders and previews.
+# The finished deliverables live directly in submission/.
+submission/video-work/
+
+# ---------------------------------------------------------------------------
+# Editor and OS noise
+# ---------------------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Logs and temporary files
+# ---------------------------------------------------------------------------
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.bak
+*.bak-*
+*.orig
+*.rej
+*.tmp
+*.tar.gz

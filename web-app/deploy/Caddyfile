@@ -1,0 +1,3 @@
+tracewell.45-77-243-187.sslip.io {
+    reverse_proxy 127.0.0.1:3000
+}

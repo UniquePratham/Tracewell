@@ -1,0 +1,138 @@
+/* Laboratory theme (light + dark) on the Hallmark v2.0.0 Wayfind token architecture
+   Critique: Single-source CSS custom properties for surface, ink, border, status, and Hairline strokes; zero hardcoded component colours. */
+
+:root {
+  color-scheme: light;
+  scrollbar-color: var(--color-ink-rule) var(--color-paper-2);
+
+  /* Laboratory light: clinical cool-white surfaces, deep slate ink, lab teal accent, amber hazard. All text pairs meet WCAG AA. */
+  --color-paper: oklch(96.5% 0.006 200);
+  --color-paper-2: oklch(92.5% 0.01 200);
+  --color-paper-3: oklch(99.5% 0.003 200);
+  --color-ink: oklch(20% 0.02 220);
+  --color-ink-2: oklch(33% 0.02 220);
+  --color-muted: oklch(46% 0.02 215);
+  --color-rule: oklch(83% 0.012 200);
+  --color-ink-rule: oklch(36% 0.02 220);
+
+  --color-accent: oklch(46% 0.10 200);
+  --color-accent-hover: oklch(40% 0.10 200);
+  --color-accent-2: oklch(81% 0.16 82);
+  --color-accent-ink: oklch(99.5% 0.003 200);
+  --color-focus: oklch(46% 0.10 200);
+
+  /* Navigation rail and plates: same tone family as the page (no inverted ink rail). */
+  --color-rail-bg: var(--color-paper-3);
+  --color-rail-fg: var(--color-ink);
+  --color-rail-muted: var(--color-muted);
+  --color-rail-hover: var(--color-paper-2);
+  --color-rail-border: var(--color-rule);
+  --color-rail-card: var(--color-paper);
+  --color-rail-active-bg: var(--color-accent);
+  --color-rail-active-fg: var(--color-accent-ink);
+  --color-plate-bg: var(--color-paper-2);
+  --color-plate-fg: var(--color-ink);
+  --color-plate-figure: oklch(46% 0.10 200);
+
+  /* Semantic Status Tokens */
+  --tone-neutral-bg: var(--color-paper-2);
+  --tone-neutral-border: var(--color-rule);
+  --tone-neutral-fg: var(--color-ink-2);
+
+  --tone-info-bg: oklch(94% 0.03 255);
+  --tone-info-border: oklch(68% 0.12 260);
+  --tone-info-fg: oklch(35% 0.14 262);
+
+  --tone-success-bg: oklch(94% 0.04 155);
+  --tone-success-border: oklch(65% 0.13 155);
+  --tone-success-fg: oklch(34% 0.12 155);
+
+  --tone-warning-bg: oklch(94% 0.06 82);
+  --tone-warning-border: oklch(68% 0.14 82);
+  --tone-warning-fg: oklch(34% 0.10 75);
+
+  --tone-danger-bg: oklch(94% 0.05 25);
+  --tone-danger-border: oklch(62% 0.18 25);
+  --tone-danger-fg: oklch(38% 0.17 25);
+
+  /* Chart series. Validated with the dataviz palette checker against paper and
+     paper-3 (lightness band, chroma floor, CVD and normal-vision separation, 3:1). */
+  --chart-1: #007d9e;
+  --chart-2: #cf5604;
+  --chart-band: color-mix(in oklch, var(--chart-1) 14%, transparent);
+  --chart-grid: var(--color-rule);
+
+  /* Typography & Geometry */
+  --font-display: var(--font-chivo-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-body: var(--font-chivo-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-ibm-plex), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 0px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --shadow-card: 0 24px 40px -24px oklch(8% 0.01 260 / 0.45);
+  --dur-micro: 120ms;
+
+  /* Hairline Engine Token Bindings */
+  --hairline-plate: var(--color-paper-3);
+  --hairline-hi: var(--color-accent);
+  --hairline-edge: var(--color-ink-rule);
+  --hairline-mid: var(--color-muted);
+  --hairline-lo: var(--color-rule);
+  --hairline-stroke: 1.15;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+
+  /* Laboratory dark: deep slate surfaces, bright teal accent. */
+
+  --color-paper: oklch(16% 0.014 215);
+  --color-paper-2: oklch(21% 0.016 215);
+  --color-paper-3: oklch(19% 0.015 215);
+  --color-ink: oklch(96% 0.005 200);
+  --color-ink-2: oklch(85% 0.008 200);
+  --color-muted: oklch(68% 0.014 200);
+  --color-rule: oklch(32% 0.016 215);
+  --color-ink-rule: oklch(46% 0.016 215);
+
+  --color-accent: oklch(72% 0.12 195);
+  --color-accent-hover: oklch(78% 0.12 195);
+  --color-accent-2: oklch(81% 0.16 82);
+  --color-accent-ink: oklch(15% 0.014 215);
+  --color-focus: oklch(78% 0.12 195);
+
+  --color-rail-bg: oklch(13% 0.012 215);
+  --color-rail-hover: var(--color-paper-2);
+  --color-rail-border: var(--color-rule);
+  --color-rail-card: var(--color-paper-2);
+  --color-plate-bg: var(--color-paper-2);
+  --color-plate-figure: oklch(72% 0.12 195);
+
+  --tone-info-bg: oklch(24% 0.05 260);
+  --tone-info-border: oklch(52% 0.14 260);
+  --tone-info-fg: oklch(85% 0.08 260);
+
+  --tone-success-bg: oklch(24% 0.05 155);
+  --tone-success-border: oklch(50% 0.13 155);
+  --tone-success-fg: oklch(85% 0.09 155);
+
+  --tone-warning-bg: oklch(26% 0.06 82);
+  --tone-warning-border: oklch(58% 0.14 82);
+  --tone-warning-fg: oklch(88% 0.10 82);
+
+  --tone-danger-bg: oklch(25% 0.07 25);
+  --tone-danger-border: oklch(54% 0.17 25);
+  --tone-danger-fg: oklch(86% 0.10 25);
+
+  --chart-1: #00afaf;
+  --chart-2: #dd7b2b;
+  --chart-band: color-mix(in oklch, var(--chart-1) 18%, transparent);
+
+  --hairline-plate: var(--color-paper-3);
+  --hairline-hi: var(--color-accent);
+  --hairline-edge: var(--color-ink);
+  --hairline-mid: var(--color-muted);
+  --hairline-lo: var(--color-rule);
+}

@@ -1,0 +1,247 @@
+1
+00:00:00,000 --> 00:00:05,167
+This is TraceWell, a tamper evident chain of custody for lab samples.
+
+2
+00:00:05,167 --> 00:00:22,464
+It follows a physical sample from the moment it is collected to the moment its result is published, and it makes every handover, every reading and every test provable afterwards, to anyone, without trusting a single lab's database.
+
+3
+00:00:25,064 --> 00:00:32,852
+A blood draw, a water sample or a forensic swab changes hands several times before anyone tests it.
+
+4
+00:00:32,852 --> 00:00:41,032
+Each handover is a chance for a swapped label, a broken seal, a box left in the heat, or a skipped step.
+
+5
+00:00:41,032 --> 00:00:50,000
+And the record of what happened usually sits on paper or in one lab's database, where nobody outside can check it.
+
+6
+00:00:51,600 --> 00:00:56,392
+TraceWell gives every sample one record that travels with it.
+
+7
+00:00:56,392 --> 00:00:59,298
+The label carries an opaque QR token.
+
+8
+00:00:59,298 --> 00:01:09,352
+The server enforces eleven lifecycle stages, two party handovers and ten rules that catch common mistakes before they are saved.
+
+9
+00:01:09,352 --> 00:01:19,171
+And the custody log is hash chained and anchored on Sethu, the trust layer for this hackathon, so anyone can verify it later.
+
+10
+00:01:19,171 --> 00:01:26,947
+Each person signs in with their own role, and sees only the samples their organisation has handled.
+
+11
+00:01:26,947 --> 00:01:31,032
+Let's follow one blood sample through all six roles.
+
+12
+00:01:32,632 --> 00:01:36,194
+First, the collection officer at Hospital A.
+
+13
+00:01:36,194 --> 00:01:47,042
+The dashboard shows where every sample stands right now, how many are in each stage, and any open incidents, all drawn from live data.
+
+14
+00:01:47,042 --> 00:01:52,142
+Registering a sample takes one form, right on the samples page.
+
+15
+00:01:52,142 --> 00:02:03,071
+TraceWell checks for duplicates first, and if the same specimen was already registered it refuses, rather than quietly merging the two.
+
+16
+00:02:03,071 --> 00:02:06,552
+Then it creates the record and its QR code.
+
+17
+00:02:06,552 --> 00:02:14,405
+Notice the code holds a random token, not the sample ID, so a photo of the label reveals nothing.
+
+18
+00:02:14,405 --> 00:02:18,291
+This page is the sample's digital evidence twin:
+
+19
+00:02:18,291 --> 00:02:24,362
+its stage, its custody log, its evidence and its Sethu status in one place.
+
+20
+00:02:24,362 --> 00:02:33,429
+The officer marks the sample collected, then sealed, entering the seal number and attaching a photo of the seal.
+
+21
+00:02:33,429 --> 00:02:42,496
+That photo is encrypted with AES 256 before it is stored, and its SHA-256 fingerprint goes into the custody log.
+
+22
+00:02:44,096 --> 00:02:47,141
+Now the officer hands the sample over.
+
+23
+00:02:47,141 --> 00:02:56,276
+A transfer names the sample, the receiving lab and the seal on the box, and it gets its own reference and QR code.
+
+24
+00:02:56,276 --> 00:02:58,039
+Nothing has moved yet.
+
+25
+00:02:58,039 --> 00:03:06,372
+Custody only changes when the other side confirms, so a sample can never be silently marked as received.
+
+26
+00:03:06,372 --> 00:03:13,424
+The transfer shows up on the courier's list straight away, so nobody has to phone ahead.
+
+27
+00:03:15,024 --> 00:03:23,870
+The courier from the transport company sees the pending transfer and confirms pickup, which moves the sample into transit.
+
+28
+00:03:23,870 --> 00:03:29,961
+Temperature readings logged in transit are checked against the safe range for blood.
+
+29
+00:03:29,961 --> 00:03:34,529
+A reading outside that range would open an incident on its own.
+
+30
+00:03:34,529 --> 00:03:42,432
+In this demo the sensor feed is simulated, and the app labels it that way, rather than pretending it is real.
+
+31
+00:03:44,032 --> 00:03:48,908
+At Lab B, reception has to scan the sample and the seal again.
+
+32
+00:03:48,908 --> 00:03:52,840
+Watch what happens when the wrong tube is scanned.
+
+33
+00:03:52,840 --> 00:04:03,065
+The handover is blocked, not just flagged, and an incident opens explaining what went wrong, why it was stopped and how to fix it.
+
+34
+00:04:03,065 --> 00:04:10,693
+With the right tube and the matching seal, the transfer is accepted and custody moves to the lab.
+
+35
+00:04:10,693 --> 00:04:16,199
+Reception resolves the incident with a note, which is itself recorded.
+
+36
+00:04:16,199 --> 00:04:17,693
+Nothing is deleted.
+
+37
+00:04:17,693 --> 00:04:21,232
+Even the mistake becomes part of the history.
+
+38
+00:04:22,832 --> 00:04:38,174
+The lab technician verifies the sample, then splits it into two aliquots, and the lineage view shows the family tree, with each child linked to its parent and carrying its own custody log from that point on.
+
+39
+00:04:38,174 --> 00:04:41,509
+Processing and testing follow the same rules:
+
+40
+00:04:41,509 --> 00:04:49,291
+a stage cannot be skipped, and a sample cannot be marked tested until its calibration record is attached.
+
+41
+00:04:49,291 --> 00:04:56,925
+The test report is encrypted too, and every time anyone downloads it, its fingerprint is checked again.
+
+42
+00:04:56,925 --> 00:05:09,080
+When the result is published, the lab issues a verifiable credential on Sethu, signed by its own decentralised identity, stating that this sample completed testing.
+
+43
+00:05:10,680 --> 00:05:14,475
+Here is the Sethu side, from the platform admin.
+
+44
+00:05:14,475 --> 00:05:17,243
+Every organisation has its own DID.
+
+45
+00:05:17,243 --> 00:05:27,442
+The sample is a registered Sethu asset, and the handover to the lab was mirrored on Sethu as an asset transfer to the new holder.
+
+46
+00:05:27,442 --> 00:05:35,507
+The credential is active on TraceWell's own schema, and verifying it against Sethu passes every check.
+
+47
+00:05:35,507 --> 00:05:38,590
+All of this runs on the live Sethu API.
+
+48
+00:05:38,590 --> 00:05:54,720
+Each Sethu call is queued in the same database transaction as the custody event, then sent through a rate limited outbox and retried until Sethu confirms it, so a slow network never loses a custody event.
+
+49
+00:05:56,320 --> 00:05:59,136
+Finally, the person who matters most:
+
+50
+00:05:59,136 --> 00:06:00,962
+someone outside the lab.
+
+51
+00:06:00,962 --> 00:06:08,420
+A client, an auditor or a regulator opens the QR link in a private window, with no account at all.
+
+52
+00:06:08,420 --> 00:06:24,782
+They see every stage and handover in order, who held the sample and when, a live check that the hash chain is intact, and the fingerprint of every evidence file, so a copy of a report can be matched to the original.
+
+53
+00:06:24,782 --> 00:06:27,065
+Personal data is stripped out.
+
+54
+00:06:27,065 --> 00:06:38,632
+And because the page only accepts the random token from the label, typing a plain sample code is refused, so nobody can walk through samples one by one.
+
+55
+00:06:39,920 --> 00:06:41,651
+Why can it be trusted?
+
+56
+00:06:41,651 --> 00:06:45,428
+Each event stores the hash of the one before it.
+
+57
+00:06:45,428 --> 00:06:52,903
+Change any past event and the chain breaks at exactly that point, and the public page shows it.
+
+58
+00:06:52,903 --> 00:06:58,411
+Mistakes are fixed by adding a correction, never by rewriting history.
+
+59
+00:06:58,411 --> 00:07:12,496
+Under the hood it is one Next.js server, Postgres for the log, encrypted object storage for evidence, and Sethu for identity and credentials, running live on a Vultr server today.
+
+60
+00:07:12,496 --> 00:07:21,467
+Everything you have seen is at the address on screen, and the source, tests and setup guide are in our submission.
+
+61
+00:07:21,467 --> 00:07:22,254
+TraceWell:
+
+62
+00:07:22,254 --> 00:07:25,952
+every handover recorded, every result provable.

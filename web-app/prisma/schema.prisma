@@ -1,0 +1,623 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  PLATFORM_ADMIN
+  COLLECTION_OFFICER
+  TRANSPORT_PERSONNEL
+  LAB_RECEPTION_OFFICER
+  LAB_TECHNICIAN
+  INDEPENDENT_VERIFIER
+}
+
+enum IdentityStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum OrganisationType {
+  HOSPITAL
+  COLLECTION
+  TRANSPORT
+  LABORATORY
+  TESTING
+  VERIFIER
+  ADMIN
+}
+
+enum SampleCategory {
+  HEALTHCARE
+  ENVIRONMENTAL
+  FOOD_SAFETY
+  PHARMACEUTICALS
+  FORENSICS
+}
+
+enum LifecycleStage {
+  REGISTERED
+  COLLECTED
+  SEALED
+  DISPATCHED
+  IN_TRANSIT
+  RECEIVED
+  VERIFIED
+  PROCESSING
+  TESTED
+  RESULT_PUBLISHED
+  ARCHIVED
+}
+
+enum TransferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  DISPUTED
+}
+
+enum EvidenceType {
+  PHOTOGRAPH
+  DOCUMENT
+  SEAL_EVIDENCE
+  HANDOVER_ACK
+  CALIBRATION_RECORD
+  TEST_REPORT
+  SENSOR_READING
+}
+
+enum ErrorRuleType {
+  SAMPLE_ID_MISMATCH
+  DUPLICATE_REGISTRATION
+  MISSING_ACKNOWLEDGEMENT
+  BROKEN_SEAL
+  INVALID_LIFECYCLE_TRANSITION
+  UNSUITABLE_STORAGE_CONDITIONS
+  UNAUTHORISED_ORGANISATION
+  MISSING_EVIDENCE
+  DUPLICATE_ACTIONS
+  LINEAGE_INCONSISTENCY
+}
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ResolutionStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum VerificationState {
+  UNVERIFIED
+  PENDING_SETHU
+  VERIFIED
+  SUSPENDED
+  REVOKED
+  FAILED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  DEAD_LETTER
+}
+
+model Organisation {
+  id           String           @id @default(cuid())
+  code         String           @unique
+  name         String
+  orgType      OrganisationType
+  isActive     Boolean          @default(true)
+  isAuthorised Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  users             User[]
+  dids              OrganisationDID[]
+  collectedSamples  Sample[]               @relation("CollectionOrg")
+  custodySamples    Sample[]               @relation("CurrentOrg")
+  eventsFrom        SampleEvent[]          @relation("EventFromOrg")
+  eventsTo          SampleEvent[]          @relation("EventToOrg")
+  transfersFrom     CustodyTransfer[]      @relation("TransferFromOrg")
+  transfersTo       CustodyTransfer[]      @relation("TransferToOrg")
+  acknowledgements  TransferAcknowledgement[]
+  evidence          Evidence[]
+  testRecords       TestRecord[]
+  incidents         ErrorIncident[]
+  auditLogs         AuditLog[]
+  issuerPermissions IssuerPermission[]
+}
+
+model OrganisationDID {
+  id                 String       @id @default(cuid())
+  organisationId     String
+  userId             String?
+  did                String       @unique
+  subjectType        String       // Organization | Human | NonHuman
+  roleLabel          String       // issuer | holder | verifier
+  label              String
+  isActive           Boolean      @default(true)
+  isSandboxSimulated Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  user         User?        @relation(fields: [userId], references: [id])
+
+  @@index([organisationId])
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String
+  passwordHash   String
+  role           UserRole
+  organisationId String
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Profile and service ID verification. All optional: accounts created before
+  // this feature have a null identityStatus and keep signing in as before.
+  serviceId             String?
+  serviceIdHash         String?
+  identityStatus        IdentityStatus?
+  identityVerifiedAt    DateTime?
+  identityVerifiedById  String?
+  identityVerifiedOrgId String?
+  identityNote          String?
+  canApproveMembers     Boolean?
+  avatarKey             String?
+  avatarMime            String?
+  avatarData            String?
+  phone                 String?
+
+  organisation        Organisation              @relation(fields: [organisationId], references: [id])
+  dids                OrganisationDID[]
+  collectedSamples    Sample[]                  @relation("CollectorUser")
+  custodySamples      Sample[]                  @relation("CurrentCustodian")
+  actorEvents         SampleEvent[]             @relation("ActorUser")
+  prevCustodianEvents SampleEvent[]             @relation("PrevCustodian")
+  newCustodianEvents  SampleEvent[]             @relation("NewCustodian")
+  initiatedTransfers  CustodyTransfer[]         @relation("TransferInitiator")
+  acknowledgements    TransferAcknowledgement[]
+  uploadedEvidence    Evidence[]
+  sensorReadings      SensorReading[]
+  testRecords         TestRecord[]
+  resolvedIncidents   ErrorIncident[]
+  auditLogs           AuditLog[]
+  verificationReports VerificationReport[]
+  lineageSplits       SampleLineage[]
+
+  @@index([organisationId, role])
+  @@index([organisationId, serviceIdHash])
+}
+
+model SampleType {
+  id                       String         @id @default(cuid())
+  code                     String         @unique
+  category                 SampleCategory
+  name                     String
+  description              String
+  minTempC                 Float?
+  maxTempC                 Float?
+  maxTransitHours          Int?
+  mandatoryEvidenceByStage Json           @default("{}")
+  allowedOrgSequence       Json           @default("[]")
+  duplicateMatchFields     Json           @default("[]")
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
+
+  samples Sample[]
+}
+
+model Sample {
+  id                 String            @id @default(cuid())
+  sampleCode         String            @unique
+  qrToken            String            @unique
+  sampleTypeId       String
+  category           SampleCategory
+  collectionOrgId    String
+  collectedAt        DateTime?
+  collectionLocation String?
+  collectorUserId    String?
+  currentCustodianId String?
+  currentOrgId       String?
+  currentStage       LifecycleStage    @default(REGISTERED)
+  sealId             String?
+  sealIntact         Boolean           @default(true)
+  parentSampleId     String?
+  externalRefHash    String?
+  metadataJson       Json              @default("{}")
+  verificationStatus VerificationState @default(UNVERIFIED)
+  isArchived         Boolean           @default(false)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  sampleType          SampleType           @relation(fields: [sampleTypeId], references: [id])
+  collectionOrg       Organisation         @relation("CollectionOrg", fields: [collectionOrgId], references: [id])
+  collectorUser       User?                @relation("CollectorUser", fields: [collectorUserId], references: [id])
+  currentCustodian    User?                @relation("CurrentCustodian", fields: [currentCustodianId], references: [id])
+  currentOrg          Organisation?        @relation("CurrentOrg", fields: [currentOrgId], references: [id])
+  parentSample        Sample?              @relation("SampleHierarchy", fields: [parentSampleId], references: [id])
+  childSamples        Sample[]             @relation("SampleHierarchy")
+  parentLineageEdge   SampleLineage?       @relation("ChildLineage")
+  childLineageEdges   SampleLineage[]      @relation("ParentLineage")
+  sethuAsset          SampleAsset?
+  events              SampleEvent[]
+  transfers           CustodyTransfer[]
+  evidence            Evidence[]
+  sensorReadings      SensorReading[]
+  testRecords         TestRecord[]
+  credentials         Credential[]
+  incidents           ErrorIncident[]
+  verificationReports VerificationReport[]
+
+  @@index([category, currentStage])
+  @@index([currentOrgId])
+  @@index([externalRefHash])
+}
+
+model SampleLineage {
+  id                   String   @id @default(cuid())
+  parentSampleId       String
+  childSampleId        String   @unique
+  aliquotLabel         String
+  purpose              String
+  splitVolumeOrPortion String?
+  splitByUserId        String
+  createdAt            DateTime @default(now())
+
+  parentSample Sample @relation("ParentLineage", fields: [parentSampleId], references: [id])
+  childSample  Sample @relation("ChildLineage", fields: [childSampleId], references: [id])
+  splitByUser  User   @relation(fields: [splitByUserId], references: [id])
+
+  @@index([parentSampleId])
+}
+
+model SampleEvent {
+  id                  String          @id @default(cuid())
+  sampleId            String
+  sequenceNumber      Int
+  eventType           String
+  lifecycleStage      LifecycleStage?
+  actorUserId         String?
+  previousCustodianId String?
+  newCustodianId      String?
+  fromOrgId           String?
+  toOrgId             String?
+  timestamp           DateTime        @default(now())
+  location            String?
+  evidenceIds         String[]        @default([])
+  previousEventHash   String
+  currentEventHash    String          @unique
+  sethuTxRef          String?
+  credentialId        String?
+  eventStatus         String          @default("RECORDED")
+  correctsEventId     String?
+  payloadJson         Json            @default("{}")
+  createdAt           DateTime        @default(now())
+
+  sample            Sample        @relation(fields: [sampleId], references: [id])
+  actorUser         User?         @relation("ActorUser", fields: [actorUserId], references: [id])
+  previousCustodian User?         @relation("PrevCustodian", fields: [previousCustodianId], references: [id])
+  newCustodian      User?         @relation("NewCustodian", fields: [newCustodianId], references: [id])
+  fromOrg           Organisation? @relation("EventFromOrg", fields: [fromOrgId], references: [id])
+  toOrg             Organisation? @relation("EventToOrg", fields: [toOrgId], references: [id])
+  correctsEvent     SampleEvent?  @relation("EventCorrection", fields: [correctsEventId], references: [id])
+  correctedBy       SampleEvent[] @relation("EventCorrection")
+
+  @@unique([sampleId, sequenceNumber])
+  @@index([sampleId, timestamp])
+}
+
+model CustodyTransfer {
+  id                  String         @id @default(cuid())
+  transferRef         String         @unique
+  transferQrToken     String         @unique
+  sampleId            String
+  initiatedByUserId   String
+  fromOrgId           String
+  toOrgId             String
+  expectedSampleCode  String
+  expectedSealId      String?
+  status              TransferStatus @default(PENDING)
+  expiresAt           DateTime
+  notes               String?
+  sethuTransferStatus String         @default("NOT_STARTED")
+  sethuTxRef          String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  sample           Sample                    @relation(fields: [sampleId], references: [id])
+  initiatedBy      User                      @relation("TransferInitiator", fields: [initiatedByUserId], references: [id])
+  fromOrg          Organisation              @relation("TransferFromOrg", fields: [fromOrgId], references: [id])
+  toOrg            Organisation              @relation("TransferToOrg", fields: [toOrgId], references: [id])
+  acknowledgements TransferAcknowledgement[]
+  incidents        ErrorIncident[]
+
+  @@index([sampleId, status])
+  @@index([toOrgId, status])
+}
+
+model TransferAcknowledgement {
+  id                String   @id @default(cuid())
+  transferId        String
+  actorUserId       String
+  actorOrgId        String
+  partyRole         String   // SENDER | TRANSPORT | RECEIVER
+  decision          String   // INITIATED | CARRIER_PICKUP | ACCEPTED | REJECTED | DISPUTED
+  scannedSampleCode String?
+  scannedSealId     String?
+  sealMatches       Boolean?
+  sampleMatches     Boolean?
+  remarks           String?
+  acknowledgedAt    DateTime @default(now())
+
+  transfer CustodyTransfer @relation(fields: [transferId], references: [id])
+  actor    User            @relation(fields: [actorUserId], references: [id])
+  actorOrg Organisation    @relation(fields: [actorOrgId], references: [id])
+
+  @@index([transferId])
+}
+
+model Evidence {
+  id               String          @id @default(cuid())
+  sampleId         String
+  uploadedByUserId String
+  organisationId   String
+  evidenceType     EvidenceType
+  title            String
+  mimeType         String
+  byteSize         Int
+  sha256           String
+  sethuMediaHash   String
+  storageDriver    String
+  storageKey       String
+  encryptionIv     String
+  encryptionTag    String
+  isSimulated      Boolean         @default(false)
+  lifecycleStage   LifecycleStage?
+  createdAt        DateTime        @default(now())
+
+  sample       Sample       @relation(fields: [sampleId], references: [id])
+  uploadedBy   User         @relation(fields: [uploadedByUserId], references: [id])
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([sampleId, evidenceType])
+}
+
+model SensorReading {
+  id              String   @id @default(cuid())
+  sampleId        String
+  recordedByUserId String?
+  temperatureC    Float
+  humidityPct     Float?
+  location        String?
+  withinThreshold Boolean
+  isSimulated     Boolean  @default(true)
+  recordedAt      DateTime @default(now())
+
+  sample     Sample @relation(fields: [sampleId], references: [id])
+  recordedBy User?  @relation(fields: [recordedByUserId], references: [id])
+
+  @@index([sampleId, recordedAt])
+}
+
+model TestRecord {
+  id                    String    @id @default(cuid())
+  sampleId              String
+  performedByUserId     String
+  organisationId        String
+  testName              String
+  methodCode            String?
+  resultSummary         String
+  resultDataJson        Json      @default("{}")
+  calibrationEvidenceId String?
+  reportEvidenceId      String?
+  status                String    @default("COMPLETED")
+  completedAt           DateTime?
+  createdAt             DateTime  @default(now())
+
+  sample       Sample       @relation(fields: [sampleId], references: [id])
+  performedBy  User         @relation(fields: [performedByUserId], references: [id])
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+
+  @@index([sampleId])
+}
+
+model SampleAsset {
+  id              String    @id @default(cuid())
+  sampleId        String    @unique
+  sethuAssetId    String    @unique
+  creatorDid      String
+  currentOwnerDid String
+  metadataHash    String
+  mediaHash       String
+  metadataUri     String?
+  mediaUri        String?
+  syncStatus      String    @default("QUEUED")
+  lastSyncedAt    DateTime?
+  rawResponseJson Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sample Sample @relation(fields: [sampleId], references: [id])
+}
+
+model CredentialSchema {
+  id               String   @id @default(cuid())
+  schemaId         String   @unique
+  name             String
+  version          String
+  credentialType   String
+  authorDid        String
+  jsonSchema       Json
+  disclosable      String[] @default([])
+  sethuStatus      String   @default("LOCAL_DRAFT")
+  isExternalShared Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model IssuerPermission {
+  id             String    @id @default(cuid())
+  issuerDid      String
+  schemaId       String
+  organisationId String?
+  status         String    @default("NOT_REQUESTED")
+  lastCheckedAt  DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organisation Organisation? @relation(fields: [organisationId], references: [id])
+
+  @@unique([issuerDid, schemaId])
+}
+
+model Credential {
+  id                String    @id @default(cuid())
+  sethuCredentialId String?   @unique
+  sampleId          String
+  milestoneType     String
+  schemaId          String
+  issuerDid         String
+  holderDid         String
+  claimsJson        Json
+  signedJwt         String?
+  status            String    @default("QUEUED")
+  validUntil        DateTime?
+  issuedAt          DateTime?
+  suspendedAt       DateTime?
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  sample              Sample               @relation(fields: [sampleId], references: [id])
+  verificationReports VerificationReport[]
+
+  @@index([sampleId, milestoneType])
+}
+
+model VerificationReport {
+  id                   String   @id @default(cuid())
+  sampleId             String?
+  credentialId         String?
+  sethuCredentialId    String?
+  verifierUserId       String?
+  nonce                String   @unique
+  audience             String
+  valid                Boolean
+  checksJson           Json
+  revealedClaimsJson   Json?
+  evidenceHashChecked  Boolean  @default(false)
+  assetHistoryVerified Boolean  @default(false)
+  verificationSource   String   @default("SETHU_LIVE")
+  verifiedAt           DateTime @default(now())
+
+  sample     Sample?     @relation(fields: [sampleId], references: [id])
+  credential Credential? @relation(fields: [credentialId], references: [id])
+  verifier   User?       @relation(fields: [verifierUserId], references: [id])
+
+  @@index([sampleId, verifiedAt])
+}
+
+model ErrorIncident {
+  id               String           @id @default(cuid())
+  sampleId         String?
+  transferId       String?
+  errorType        ErrorRuleType
+  severity         IncidentSeverity @default(HIGH)
+  workflowStage    LifecycleStage?
+  organisationId   String?
+  detectedAt       DateTime         @default(now())
+  whatWentWrong    String
+  whyBlocked       String
+  howToResolve     String
+  contextJson      Json?
+  resolutionStatus ResolutionStatus @default(OPEN)
+  resolvedByUserId String?
+  resolutionNotes  String?
+  resolvedAt       DateTime?
+
+  sample       Sample?          @relation(fields: [sampleId], references: [id])
+  transfer     CustodyTransfer? @relation(fields: [transferId], references: [id])
+  organisation Organisation?    @relation(fields: [organisationId], references: [id])
+  resolvedBy   User?            @relation(fields: [resolvedByUserId], references: [id])
+
+  @@index([resolutionStatus, detectedAt])
+  @@index([sampleId])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  actorUserId    String?
+  organisationId String?
+  action         String
+  resourceType   String
+  resourceId     String
+  outcome        String   // SUCCESS | BLOCKED | FAILURE
+  ipAddress      String?
+  detailsJson    Json?
+  createdAt      DateTime @default(now())
+
+  actorUser    User?         @relation(fields: [actorUserId], references: [id])
+  organisation Organisation? @relation(fields: [organisationId], references: [id])
+
+  @@index([createdAt])
+  @@index([resourceType, resourceId])
+}
+
+model IdempotencyRecord {
+  id             String   @id @default(cuid())
+  idempotencyKey String   @unique
+  scope          String
+  requestHash    String
+  responseStatus Int
+  responseBody   Json
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+}
+
+model OutboxJob {
+  id             String       @id @default(cuid())
+  jobType        String
+  dedupeKey      String       @unique
+  sampleId       String?
+  payloadJson    Json
+  status         OutboxStatus @default(PENDING)
+  attempts       Int          @default(0)
+  maxAttempts    Int          @default(8)
+  nextRunAt      DateTime     @default(now())
+  lastError      String?
+  lastHttpStatus Int?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([status, nextRunAt])
+}
+
+model SethuHealthState {
+  id                 String    @id @default("singleton")
+  status             String    @default("UNKNOWN")
+  lastCheckedAt      DateTime?
+  retryAfterUntil    DateTime?
+  lastError          String?
+  requestsLastMinute Int       @default(0)
+  updatedAt          DateTime  @updatedAt
+}

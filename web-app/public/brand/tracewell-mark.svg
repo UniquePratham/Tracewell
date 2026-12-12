@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TRACEWELL mark: a specimen vial holding a visible sample, beside a three-link
+  custody chain. Drawn on a 64x64 grid with a uniform 4px stroke so it stays
+  legible at 24px. `currentColor` lets one file serve both themes.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"
+     fill="none" stroke="currentColor" stroke-width="4"
+     stroke-linecap="square" stroke-linejoin="miter" role="img" aria-label="TRACEWELL">
+  <!-- Cap -->
+  <path d="M6 6h22v7H6z" />
+  <!-- Neck -->
+  <path d="M11 13v5" />
+  <path d="M23 13v5" />
+  <!-- Body with a rounded base -->
+  <path d="M11 18h12v28a6 6 0 0 1-12 0z" />
+  <!-- Sample level: the specimen inside the vial -->
+  <path d="M11 30h12" stroke-width="3" />
+  <path d="M11 38h12" stroke-width="3" />
+  <!-- Custody chain: three links joined by two bars -->
+  <rect x="40" y="12" width="14" height="14" />
+  <path d="M47 26v6" />
+  <rect x="40" y="32" width="14" height="14" />
+  <path d="M47 46v6" />
+  <rect x="40" y="52" width="14" height="6" />
+</svg>
