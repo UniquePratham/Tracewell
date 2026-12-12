@@ -229,7 +229,7 @@ If you also want to run TRACEWELL locally on Windows against your Neon DB & Seth
    ```powershell
    Copy-Item .env.example .env
    ```
-2. Edit `.env` and fill in `DATABASE_URL`, `DIRECT_URL` (from Neon), `SETHU_API_KEY` (from `Docs/Details.txt` / Sethu Console), and either:
+2. Edit `.env` and fill in `DATABASE_URL`, `DIRECT_URL` (from Neon), `SETHU_API_KEY` (from `reference/Details.txt` / Sethu Console), and either:
    - `STORAGE_DRIVER="local"` (uses encrypted local disk folder `local-vault/`), **or**
    - `STORAGE_DRIVER="vultr"` with your Vultr S3 credentials.
 3. Push schema, seed, and start dev server:

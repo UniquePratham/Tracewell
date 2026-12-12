@@ -29,7 +29,7 @@ coverage/
 !.env.*.example
 
 # Sethu console credentials and API keys live here
-Docs/Details.txt
+reference/Details.txt
 
 # Signing material
 *.jks

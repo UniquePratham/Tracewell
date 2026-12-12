@@ -182,7 +182,7 @@ mobile-app/         Expo / React Native companion app
 
 docs/screenshots/   the images used in this README
 submission/         hackathon deliverables: deck, demo videos, subtitles
-Docs/               Cystar and Sethu reference material (credentials gitignored)
+reference/          Cystar and Sethu reference material (credentials gitignored)
 ```
 
 ## Tech stack
@@ -269,4 +269,4 @@ In production the app refuses to start unless `SESSION_SECRET`, `EVIDENCE_MASTER
 
 ## Security
 
-`.env`, `web-app/.env`, `Docs/Details.txt` and the production environment file contain live credentials (`SETHU_API_KEY`, Neon `DATABASE_URL` / `DIRECT_URL`, Vultr Object Storage keys, VPS access). They are gitignored. Never print, hardcode or commit them.
+`.env`, `web-app/.env`, `reference/Details.txt` and the production environment file contain live credentials (`SETHU_API_KEY`, Neon `DATABASE_URL` / `DIRECT_URL`, Vultr Object Storage keys, VPS access). They are gitignored. Never print, hardcode or commit them.
