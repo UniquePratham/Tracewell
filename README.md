@@ -261,7 +261,7 @@ In production the app refuses to start unless `SESSION_SECRET`, `EVIDENCE_MASTER
 
 ## Current status
 
-- All features above are built, tested and live.
+- All features above have been built, tested and live.
 - **Sethu onboarding is complete.** Team DID, schema registration, issuer status, credential issuance and credential verification all passed on the live Sethu API (`POST /v1/verify` returned `valid: true` with all eight checks passing). Asset registration and custody transfers on Sethu work from the app.
 - **TraceWell's own credential schema is approved and live.** `tracewell-sample-lifecycle-v1` is `ACTIVE` on Sethu and issuer permissions are `APPROVED` for the five organisation DIDs. The organisation DIDs are owned by the sandbox team account and are flagged `isSandboxSimulated` wherever they are shown.
 - Temperature readings in the demo are simulated and labelled as such in the UI.
