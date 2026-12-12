@@ -1,3 +1,5 @@
-tracewell.45-77-243-187.sslip.io {
+# Replace with your own hostname. `sslip.io` resolves any
+# <name>.<ip-with-dashes>.sslip.io to that IP, so no DNS setup is needed.
+YOUR_HOSTNAME {
     reverse_proxy 127.0.0.1:3000
 }

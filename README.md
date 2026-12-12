@@ -6,12 +6,15 @@ TraceWell follows a physical sample — a blood draw, a water sample, a forensic
 
 Built by **Team C4E** for the **Cystar Winter School Hackathon 2026**, on top of the **Sethu** trust layer (DIDs, asset registry and verifiable credentials).
 
+> **Result: top 6 of 13 teams.** TraceWell placed in the top six at the Cystar Winter School Hackathon 2026.
+
 | | |
 |---|---|
-| **Live demo** | https://tracewell.45-77-243-187.sslip.io |
-| **Public verification** (no login) | https://tracewell.45-77-243-187.sslip.io/verify |
-| **Android APK** | Built locally — see [Building the APK](#building-the-apk) |
+| **Public verification** (no login) | `/verify` — no account, no private data |
+| **Android APK** | [`mobile-app/TRACEWELL-1.0.0-arm64.apk`](mobile-app/TRACEWELL-1.0.0-arm64.apk) — 41 MB, arm64 |
 | **Pitch deck** | [`submission/TraceWell-C4E.pptx`](submission/TraceWell-C4E.pptx) |
+
+> **Note:** the demo instance has been taken down. Run the app locally (see [Running locally](#running-locally)) to try it.
 
 ---
 
@@ -148,7 +151,7 @@ The brief for this edition was to take a real-world trust problem and make it ve
 
 | Requirement | Where it is |
 |---|---|
-| A working product, not a prototype | Deployed at the live URL above, with 143 automated tests |
+| A working product, not a prototype | A full Next.js application with 143 automated tests |
 | Real use of the Sethu trust layer | `web-app/src/lib/sethu/` — DIDs, assets, transfers, credentials, outbox |
 | Verifiable credentials, not just stored claims | `/credentials` and the public `/verify` portal |
 | A public verification path | `/verify` — no account, no private data |
@@ -226,17 +229,24 @@ powershell -File scripts/build-android-icons.ps1
 
 ### Building the APK
 
-The release APK is ~119 MB, which is over GitHub's 100 MB file limit, so it is not committed. Build it locally:
+A prebuilt arm64 APK is committed at [`mobile-app/TRACEWELL-1.0.0-arm64.apk`](mobile-app/TRACEWELL-1.0.0-arm64.apk) (41 MB). It covers every modern Android phone. To rebuild it:
 
 ```bash
 cd mobile-app
 npx expo prebuild --platform android --no-install
-cd android && ./gradlew assembleRelease
+powershell -File scripts/build-android-icons.ps1   # icons + splash
+cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
 The APK lands at `android/app/build/outputs/apk/release/app-release.apk`.
 
-> **Windows build note.** The native build fails with `ninja: error: mkdir(...): No such file or directory` unless `android/app/build.gradle` contains `externalNativeBuild { cmake { buildStagingDirectory "C:\\cxx" } }`. `expo prebuild` regenerates `android/`, so re-apply that line after any prebuild.
+> **Why arm64 only.** A universal build carries four ABIs and weighs 119 MB, of which 59 MB is `x86`/`x86_64` — emulator-only architectures no phone uses. Restricting to `arm64-v8a` cuts it to 41 MB with no loss on real devices. Add `armeabi-v7a` if you need pre-2017 hardware.
+
+> **Windows build note.** Two things must be in place or the native build fails:
+> 1. `android/build.gradle` sets `buildStagingDirectory "C:\\cxx\\${project.name}"` for every Android module. AGP forces `CMAKE_OBJECT_PATH_MAX=1024`, so CMake never shortens paths, and ninja's `mkdir` fails past 260 characters. Setting it only on `:app` is not enough — `react-native-worklets` builds its own native target.
+> 2. Even with staging, object filenames embed the absolute source path, so a deep checkout still overflows. Build from a short path (e.g. `C:\twm`) if the repo lives under a long directory.
+>
+> `expo prebuild` regenerates `android/`, so re-apply both after any prebuild.
 
 ## Checks
 
@@ -261,9 +271,9 @@ In production the app refuses to start unless `SESSION_SECRET`, `EVIDENCE_MASTER
 
 ## Current status
 
-- All features above have been built, tested and live.
-- **Sethu onboarding is complete.** Team DID, schema registration, issuer status, credential issuance and credential verification all passed on the live Sethu API (`POST /v1/verify` returned `valid: true` with all eight checks passing). Asset registration and custody transfers on Sethu work from the app.
-- **TraceWell's own credential schema is approved and live.** `tracewell-sample-lifecycle-v1` is `ACTIVE` on Sethu and issuer permissions are `APPROVED` for the five organisation DIDs. The organisation DIDs are owned by the sandbox team account and are flagged `isSandboxSimulated` wherever they are shown.
+- All features above have been built and tested.
+- **Sethu onboarding is complete.** Team DID, schema registration, issuer status, credential issuance and credential verification all passed against the Sethu API (`POST /v1/verify` returned `valid: true` with all eight checks passing). Asset registration and custody transfers on Sethu work from the app.
+- **TraceWell's own credential schema is approved.** `tracewell-sample-lifecycle-v1` is `ACTIVE` on Sethu and issuer permissions are `APPROVED` for the five organisation DIDs. The organisation DIDs are owned by the sandbox team account and are flagged `isSandboxSimulated` wherever they are shown.
 - Temperature readings in the demo are simulated and labelled as such in the UI.
 - One test is currently failing: `tests/auth-surface.test.ts` asserts that the shared demo password appears nowhere in source, and `src/app/login/page.tsx` hardcodes it for the demo role buttons. This is a known, deliberate trade-off for the demo build.
 

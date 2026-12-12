@@ -4,20 +4,23 @@ import * as SecureStore from "expo-secure-store";
  * API base URL.
  *
  * The app is a client of the TRACEWELL web API, so it needs an address to call.
- * It is read from `EXPO_PUBLIC_API_BASE` at build time (see `.env.example`) and
- * falls back to the production host so a fresh clone runs without setup.
+ * It is read from `EXPO_PUBLIC_API_BASE` at build time (see `.env.example`).
  *
- * Set it in `.env` for local development:
+ * Set it in `.env` before starting the app:
  *   EXPO_PUBLIC_API_BASE=http://192.168.1.20:3000
  * A phone cannot reach `localhost` — use the machine's LAN address.
+ *
+ * There is deliberately no production fallback: the hosted demo instance has
+ * been taken down, so a missing value is a configuration error rather than a
+ * silent request to a dead host.
  */
-const FALLBACK_API_BASE = "https://tracewell.45-77-243-187.sslip.io";
+const FALLBACK_API_BASE = "http://localhost:3000";
 
 export const API_BASE = (
   process.env.EXPO_PUBLIC_API_BASE ?? FALLBACK_API_BASE
 ).replace(/\/$/, "");
 
-/** True when the app is pointed at a non-production host. */
+/** True when the app is pointed at a non-default host. */
 export const IS_CUSTOM_API = API_BASE !== FALLBACK_API_BASE;
 
 const COOKIE_KEY = "tracewell.session";

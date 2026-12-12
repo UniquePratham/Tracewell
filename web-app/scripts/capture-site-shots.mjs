@@ -1,5 +1,5 @@
 /**
- * Captures the live TRACEWELL site for the submission deck.
+ * Captures the TRACEWELL site for the submission deck.
  *
  * Signs in through the real API so the authenticated screens are genuine, then
  * screenshots each page at a fixed viewport. Output goes to submission/shots/.
@@ -11,13 +11,15 @@
  * - A sample ID containing a space does not round-trip through the route, so the
  *   twin is opened from a link whose href has no encoded space.
  *
- * Run: node scripts/capture-site-shots.mjs
+ * The hosted demo instance has been decommissioned, so this now points at a
+ * local server. Start the app first (`npm run dev` in web-app/), then run:
+ *   node scripts/capture-site-shots.mjs
  */
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
-const BASE = "https://tracewell.45-77-243-187.sslip.io";
+const BASE = process.env.CAPTURE_BASE_URL ?? "http://localhost:3000";
 const OUT = path.resolve("submission/shots");
 const VIEWPORT = { width: 1440, height: 900 };
 const SCALE = 2;

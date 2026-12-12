@@ -3,7 +3,7 @@
 // The password is read from TRACEWELL_VPS_PASSWORD so it never lands in a file.
 const { Client } = require("ssh2");
 
-const host = process.env.TRACEWELL_VPS_HOST || "45.77.243.187";
+const host = process.env.TRACEWELL_VPS_HOST || "YOUR_SERVER_IP";
 const username = process.env.TRACEWELL_VPS_USER || "root";
 const password = process.env.TRACEWELL_VPS_PASSWORD;
 const command = process.argv[2];

@@ -63,9 +63,11 @@ mobile-app/.kotlin/
 .metro-health-check*
 
 # Built APKs and bundles are release artefacts, not source.
-# GitHub rejects files over 100 MB, and the release APK is ~119 MB, so it is
-# built locally rather than committed. See README "Running locally".
+# The arm64 release APK is committed deliberately so the app can be installed
+# without a local Android toolchain. It is 41 MB, well under GitHub's 100 MB
+# limit. Rebuild it with the steps in the README.
 *.apk
+!mobile-app/TRACEWELL-1.0.0-arm64.apk
 *.aab
 *.ipa
 

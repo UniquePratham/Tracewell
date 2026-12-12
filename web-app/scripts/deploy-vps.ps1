@@ -1,11 +1,14 @@
 # One-shot TraceWell deploy. Run from the project folder:  .\scripts\deploy-vps.ps1
 # You are asked for the root password ONCE (to install a deploy key); everything after uses the key.
 # Works in Windows PowerShell 5.1 and PowerShell 7.
+#
+# The original demo instance has been decommissioned. Set $Target and $Url to
+# your own host before running this.
 $ErrorActionPreference = 'Continue'   # native-command stderr must not abort; we check $LASTEXITCODE
 Set-Location (Split-Path $PSScriptRoot -Parent)
-$Target = 'root@45.77.243.187'
+$Target = 'root@YOUR_SERVER_IP'
 $Key = "$env:USERPROFILE\.ssh\tracewell_deploy"
-$Url = 'https://tracewell.45-77-243-187.sslip.io'
+$Url = 'https://YOUR_HOSTNAME'
 $Opts = @('-i', $Key, '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new')
 function Fail($msg) { Write-Host $msg -ForegroundColor Red; exit 1 }
 

@@ -334,7 +334,7 @@ def fix_architecture(prs):
         "Vultr VM running the app in Docker, with Caddy for automatic HTTPS",
         "Built with Next.js, React, Prisma, Tailwind CSS and Motion",
         "143 automated tests cover rules, auth, custody and verification",
-        "Deployed at tracewell.45-77-243-187.sslip.io",
+        "Deployed on a Vultr VM behind Caddy",
     ], x=0.90, y=hy + 0.62, w=7.55, row_h=0.36, gap=0.06, num_w=0.38, size=12)
 
 
